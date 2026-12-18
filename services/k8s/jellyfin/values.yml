@@ -1,0 +1,66 @@
+image:
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 8096
+
+ingress:
+  enabled: true
+  className: traefik
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: web,websecure
+  hosts:
+    - host: jellyfin.manujkarki.com.np
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: apps-certificate-secret
+      hosts:
+        - jellyfin.manujkarki.com.np
+
+persistence:
+  config:
+    enabled: true
+    accessMode: ReadWriteOnce
+    size: 5Gi
+    storageClass: local-path
+  media:
+    enabled: false
+  cache:
+    enabled: true
+    type: pvc
+    accessMode: ReadWriteOnce
+    size: 5Gi
+    storageClass: local-path
+
+resources:
+  limits:
+    cpu: 2000m
+    memory: 2Gi
+  requests:
+    cpu: 500m
+    memory: 512Mi
+
+volumes:
+  - name: shows
+    hostPath:
+      path: /mnt/media/Shows
+      type: Directory
+  - name: movies
+    hostPath:
+      path: /mnt/media/Movies
+      type: Directory
+  - name: music
+    hostPath:
+      path: /mnt/media/Music
+      type: Directory
+
+volumeMounts:
+  - name: music
+    mountPath: /media/Music
+  - name: shows
+    mountPath: /media/Shows
+  - name: movies
+    mountPath: /media/Movies

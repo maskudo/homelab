@@ -1,202 +1,161 @@
 # AGENTS.md
 
-This file provides guidance to AI code assistants when working with code in this repository.
+Guidance for AI code assistants working in this repository.
 
-## Repository Overview
+## Repository overview
 
-This is a homelab infrastructure repository managing multiple compute environments (Proxmox VMs, Incus containers) and application deployments via Docker Compose and Kubernetes (K3s). The infrastructure uses GitOps principles with ArgoCD for K8s deployments. This repository constitutes an "Infrastructure as Code" (IaC) project for managing a personal homelab. It leverages a suite of modern DevOps tools to automate the provisioning and configuration of services and infrastructure across various platforms, including bare-metal (via NixOS), Docker, Kubernetes, and cloud providers like AWS.
+Homelab Infrastructure-as-Code. Single-node K3s cluster running services via
+ArgoCD (GitOps), plus a Docker Compose catalog for services not (yet) on K8s
+and Terraform/Ansible for the layers underneath.
 
-The project is architected around the principles of reproducibility and declarative configuration, with a strong emphasis on security and automation.
+Three tiers:
 
-## Core Technologies
+1. **`infra/`** — provision and configure hosts
+   - `infra/incus/` — Terraform provisioning of Incus VMs (legacy; K3s now runs
+     on bare metal)
+   - `infra/hosts/pizero/`, `infra/hosts/ubuntu-vm/` — Ansible playbooks for
+     host configuration (K3s install, Docker, core utils)
+2. **`services/k8s/`** — K8s manifests, delivered by ArgoCD
+3. **`services/docker/`** — Docker Compose stacks (audiobookshelf, authelia,
+   immich, nginx, traefik, vaultwarden, etc.)
 
-*   **Nix & NixOS:** The `flake.nix` files indicate that the project uses the Nix package manager and NixOS for creating reproducible development environments and system configurations. This ensures that anyone (or any machine) can instantiate the exact same environment with the same dependencies.
-*   **Docker & Docker Compose:** A significant portion of the services are containerized using Docker and defined in `docker-compose.yml` files. This allows for easy deployment and management of services like `audiobookshelf`, `traefik`, `authelia`, and more.
-*   **Kubernetes (k8s):** The `k8s` directory contains manifests for deploying applications into a Kubernetes cluster.
-*   **ArgoCD:** The presence of `argocd` in `flake.nix` and the application manifests in `k8s/apps` indicate that ArgoCD is used for GitOps-style continuous delivery of the Kubernetes applications.
-*   **Terraform/OpenTofu:** The `incus`, `proxmox` and `aws` directories contain Terraform configurations for provisioning infrastructure on Incus (a lightweight VM hypervisor), Proxmox and Amazon Web Services, respectively.
-*   **Ansible:** The `hosts` directory, particularly `hosts/pizero/flake.nix` with its `ansible` dependency, suggests that Ansible is used for configuration management of specific hosts.
-*   **Traefik:** Traefik is used as a reverse proxy and ingress controller for both Docker and Kubernetes environments, providing automated service discovery, SSL termination with Let's Encrypt, and authentication via Authelia.
-*   **Sops:** `sops` is used for managing secrets. The `.sops.yaml` file defines rules for encrypting sensitive data within YAML files using `age` encryption.
+## Core technologies
 
-## Architecture
+- **K3s** — single-node Kubernetes
+- **ArgoCD** — GitOps for all K8s workloads (app-of-apps pattern)
+- **Helm / Kustomize** — packaging, both used via ArgoCD Applications
+- **Traefik** — ingress controller (installed via ArgoCD, not K3s built-in)
+- **cert-manager** — Let's Encrypt wildcard cert via Cloudflare DNS-01
+- **reflector** — copies the wildcard cert secret into app namespaces
+- **cnpg (CloudNativePG)** — Postgres operator + cluster for apps
+- **sops + age** — encrypted secrets in git, decrypted by `sops-secrets-operator`
+- **Nix / direnv** — reproducible dev shell (`age`, `sops`, `ssh-to-age`, `argocd`)
+- **Ansible** — host configuration
+- **Terraform / OpenTofu** — Incus VM provisioning
 
-### Compute Provisioning
-- **Proxmox**: Uses OpenTofu/Terraform modules in `proxmox/` to provision VM templates and VMs
-  - Modules: `ubuntu_template`, `proxmox_vm`
-  - Environments: `proxmox/environments/prod/`
-- **Incus**: Provisions LXC containers and VMs via Terraform in `incus/`
-  - Creates Kubernetes cluster with 1 server and 2 worker nodes
+## Kubernetes layout
 
-### Configuration Management
-- **Ansible**: `hosts/` contains playbooks for host configuration
-  - `hosts/ubuntu-vm/`: K3s cluster setup, Docker, NFS, core utilities
-  - `hosts.ini`: Inventory files for target hosts
-
-### Application Deployments
-
-#### Kubernetes (k8s/)
-- **GitOps**: ArgoCD manages application deployments from `k8s/apps/`
-- **Structure**: Each app has its own directory with manifests or kustomize configs
-  - Some apps use base/overlays pattern (e.g., `paperless/base/`, `paperless/overlays/production/`)
-  - Others use flat structure with kustomization files
-- **Infrastructure Components**:
-  - **cert-manager**: TLS certificate management via Let's Encrypt
-  - **traefik**: Ingress controller and reverse proxy
-  - **cnpg**: CloudNativePG operator for PostgreSQL clusters
-  - **longhorn**: Distributed block storage
-  - **csi-driver-nfs**: NFS storage provisioner
-  - **reflector**: Secret/ConfigMap synchronization across namespaces
-  - **sops-secrets-operator**: Encrypted secrets management
-- **Applications**: immich, paperless, audiobookshelf, filebrowser, qbittorrent, atuin, wallabag, ollama, monitoring
-
-#### Docker Compose (docker/)
-- Standalone Docker Compose stacks for services not yet migrated to K8s
-- Each service in its own directory with `docker-compose.yml`
-
-## Common Commands
-
-### Development Environment
-
-The repository uses Nix flakes for development dependencies:
-```bash
-
-# Enter dev shell (with direnv)
-direnv allow
-
-# Or manually
-nix develop
+```
+services/k8s/
+├── bootstrap/        one-time: root Application + bootstrap instructions
+├── apps/             child Applications (one file per service, sync-wave annotated)
+├── argocd/           Helm values for the ArgoCD chart (self-managed)
+└── <service>/        per-service manifests (kustomize, Helm values, SopsSecrets)
 ```
 
-Available tools in dev shell: `age`, `sops`, `ssh-to-age`, `argocd`
+**App-of-apps**: `services/k8s/bootstrap/root.yml` is a single ArgoCD
+Application that watches `services/k8s/apps/`. ArgoCD creates every child
+Application from that directory. Adding a service = drop a new file in
+`apps/` and commit.
 
-### Kubernetes
+**Sync waves** control ordering across sibling Applications (annotation
+`argocd.argoproj.io/sync-wave`):
 
-#### Initial cluster setup
+| Wave | Apps                        |
+|------|-----------------------------|
+| -3   | argocd (self-managing)      |
+| -2   | sops-secrets-operator       |
+| -1   | reflector                   |
+|  0   | cert-manager                |
+|  1   | traefik, cnpg-operator      |
+|  2   | everything else             |
+
+**Storage**: single-node means `local-path` (K3s built-in) for every PVC.
+Media and bulk data live at `/mnt/media` on the host and are mounted into
+pods via `hostPath` (e.g. Navidrome, Jellyfin, filebrowser).
+
+## Common commands
+
+### Dev shell
+
 ```bash
-
-# Install ArgoCD
-helmfile apply -f k8s/argocd/helmfile.yml
-
-# Install core infrastructure
-kubectl apply -f k8s/apps/cert-manager.yml \
-              -f k8s/apps/sops-secrets-operator.yml \
-              -f k8s/apps/traefik.yml
-
-# Deploy an application via ArgoCD
-kubectl apply -f k8s/apps/<app-name>.yml
+direnv allow     # or: nix develop
 ```
 
-#### Working with individual apps
+### Cluster bootstrap (one-time)
+
+See `services/k8s/bootstrap/README.md`. Three commands:
+
+1. `helm install argocd argo/argo-cd ...`
+2. Seed the sops age-key secret in the `sops` namespace
+3. `kubectl apply -f services/k8s/bootstrap/root.yml`
+
+### Adding a K8s service
+
+1. Create `services/k8s/<service>/` with manifests (kustomize) or Helm values.
+2. Create `services/k8s/apps/<service>.yml` — an ArgoCD Application with a
+   `sync-wave` annotation (default `"2"`).
+3. Commit and push. ArgoCD picks it up on the next sync.
+
+### Working with an app locally (bypassing ArgoCD)
+
 ```bash
-
-# Apply kustomize-based app
-kubectl apply -k k8s/<app-name>/
-
-# For apps with overlays
-kubectl apply -k k8s/<app-name>/overlays/production/
+kubectl apply -k services/k8s/<service>/
+# or, for an overlay:
+kubectl apply -k services/k8s/<service>/overlays/production/
 ```
 
-#### Installing infrastructure with helmfile
+### Ansible (host config)
+
 ```bash
-
-# Install a Helm chart (cert-manager, traefik, longhorn, etc.)
-helmfile apply -f k8s/<component>/helmfile.yml
-```
-
-### Ansible
-
-#### Run playbooks on hosts
-```bash
-cd hosts/ubuntu-vm
-
-# Run full playbook
+cd infra/hosts/ubuntu-vm
 ansible-playbook -i hosts.ini -K -u ubuntu-base local.yml
-
-# Run specific tags (e.g., k3s setup)
 ansible-playbook local.yml -b --tags k3s -i hosts.ini
-
-# Ping hosts
-ansible all -i '10.0.3.248,' -m ping -u ubuntu
-
-# Ad-hoc command
-ansible <group-name> -a 
 ```
 
-### Terraform/OpenTofu
+### Terraform (Incus VMs)
 
-#### Proxmox VMs
 ```bash
-cd proxmox/environments/prod
-tofu init
-tofu plan
-tofu apply
+cd infra/incus
+terraform init && terraform apply
 ```
 
-#### Incus containers
+### SOPS / age
+
 ```bash
-cd incus
-terraform init
-terraform plan
-terraform apply
-```
-
-### Secrets Management (SOPS + age)
-
-#### Encrypt/decrypt secrets
-```bash
-
-# Encrypt
 sops encrypt secret.yml > secret.sops.yml
-
-# Decrypt
 sops decrypt secret.sops.yml > secret.yml
+sops secret.sops.yml                 # edit in place
 
-# Edit encrypted file in-place
-sops secret.sops.yml
-```
-
-#### Create age key from SSH key
-```bash
-
-# Private key
 ssh-to-age -private-key -i ~/.ssh/id_ed25519 -o key.txt
+ssh-to-age            -i ~/.ssh/id_ed25519.pub -o public_key.txt
 
-# Public key
-ssh-to-age -i ~/.ssh/id_ed25519.pub -o public_key.txt
-```
-
-#### Create Kubernetes secret for SOPS
-```bash
+# K8s secret for sops-secrets-operator to use
 kubectl create secret generic sops-age-key-file \
-  --from-file=key=keys.txt -n sops
+  --from-file=key=key.txt -n sops
 ```
 
-## Key Files
+## Key files
 
-- `.sops.yaml`: SOPS configuration with age public key and encryption rules
-- `flake.nix`: Nix development environment definition
-- `k8s/apps/*.yml`: ArgoCD Application manifests pointing to app directories
-- `k8s/README.md`: Additional K8s setup instructions
-- `hosts/ubuntu-vm/k3s.yaml`: K3s cluster setup playbook
+- `.sops.yaml` — SOPS encryption rules + age recipient
+- `flake.nix` — dev shell
+- `services/k8s/bootstrap/root.yml` — ArgoCD root Application
+- `services/k8s/apps/*.yml` — child Applications (one per service)
+- `services/k8s/argocd/values.yml` — ArgoCD Helm values
+- `services/k8s/cert-manager/certificate.yml` — wildcard cert + reflector config
 
-## Important Patterns
+## Patterns worth knowing
 
-### TLS Certificates
-1. cert-manager must be installed in cluster
-2. Create Certificate resource in app's namespace
-3. Reference the generated secret name in Ingress `tls.secretName`
+### TLS for an app
 
-### K3s Cluster
-- High availability setup with 3 servers using distributed etcd
-- Load balancer balances traffic between servers
-- To use kubectl locally: copy `/etc/rancher/k3s/k3s.yml` and set `KUBECONFIG`
+The wildcard cert `apps-certificate-secret` (`*.manujkarki.com.np`) lives in
+`cert-manager` and is reflected into the namespaces listed in
+`services/k8s/cert-manager/certificate.yml`. Point an Ingress at that
+secretName; no per-app Certificate resource needed.
 
-### Storage
-- **NFS**: `nfs-delete` and `nfs-retain` storage classes for persistent volumes
-- **Longhorn**: Distributed block storage for stateful workloads
-- PostgreSQL databases use CloudNativePG operator with persistent volumes
+### Media volumes
 
-### Secret Files
-All `*secret.yml` and `*secret.yaml` files are gitignored. Use `.sops.yml` encrypted versions.
-Encrypted files have `.sops.yml` or `.sops.yaml` suffix.
+Pods that need media read `/mnt/media/<kind>` on the host via `hostPath`
+(e.g. `/mnt/media/Music`, `/mnt/media/Shows`). Mount read-only where the pod
+only needs to read.
+
+### Secrets
+
+Encrypted `*.sops.yml` files live alongside the manifests. The
+`sops-secrets-operator` watches `SopsSecret` CRDs, decrypts with the age key
+in the `sops` namespace, and materializes real Kubernetes Secrets.
+
+## Gitignored
+
+All `*secret.yml` / `*secret.yaml` are gitignored. Only `*.sops.yml` /
+`*.sops.yaml` encrypted versions are committed.
