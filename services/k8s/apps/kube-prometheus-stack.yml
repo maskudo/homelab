@@ -20,11 +20,28 @@ spec:
   destination:
     server: https://kubernetes.default.svc
     namespace: apps
+  ignoreDifferences:
+    # Grafana subchart regenerates admin-password with randAlphaNum on every
+    # manifest render; the Deployment's pod-template checksum annotation
+    # tracks that Secret, so both drift forever. Live cluster is fine.
+    - group: ""
+      kind: Secret
+      name: kube-prometheus-stack-grafana
+      namespace: apps
+      jsonPointers:
+        - /data/admin-password
+    - group: apps
+      kind: Deployment
+      name: kube-prometheus-stack-grafana
+      namespace: apps
+      jsonPointers:
+        - /spec/template/metadata/annotations/checksum~1config
+        - /spec/template/metadata/annotations/checksum~1sc-dashboard-provider-config
+        - /spec/template/metadata/annotations/checksum~1secret
   syncPolicy:
     syncOptions:
       - CreateNamespace=true
       - ServerSideApply=true
-      - Replace=true
       - PruneLast=true
     automated:
       prune: true
