@@ -28,7 +28,7 @@ spec:
               value: "8888"
             - name: ATUIN_OPEN_REGISTRATION
               value: "true"
-          image: ghcr.io/atuinsh/atuin:latest
+          image: ghcr.io/atuinsh/atuin:latest@sha256:6adfe3b9d434542cb4addb64bb49414a9ebe815609c48bfd16fa8b2e26354aa9
           name: atuin
           ports:
             - containerPort: 8888

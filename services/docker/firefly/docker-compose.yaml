@@ -2,7 +2,7 @@ version: "3.3"
 
 services:
   app:
-    image: fireflyiii/core:latest
+    image: fireflyiii/core:latest@sha256:7dcdf25e2cbed5370c4e42ddd641835f04e30fd11818befc88a3831b08214613
     hostname: app
     container_name: firefly_iii_core
     restart: always

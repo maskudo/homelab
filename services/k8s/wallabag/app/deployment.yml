@@ -15,7 +15,7 @@ spec:
         app: wallabag
     spec:
       containers:
-        - image: wallabag/wallabag:latest
+        - image: wallabag/wallabag:latest@sha256:957dd984804462367132482c37d7bd1512cabe8a9503ec22e06efddc2872942b
           name: wallabag
           ports:
             - containerPort: 80
