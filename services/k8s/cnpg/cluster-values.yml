@@ -18,22 +18,6 @@ cluster:
       passwordSecret:
         name: cnpg-atuin-user
 
-    - name: wallabag
-      ensure: present
-      comment: wallabag
-      login: true
-      superuser: true
-      passwordSecret:
-        name: cnpg-wallabag-user
-
-    - name: seaweedfs
-      ensure: present
-      comment: seaweedfs
-      login: true
-      superuser: true
-      passwordSecret:
-        name: cnpg-seaweedfs-user
-
     - name: freshrss
       ensure: present
       comment: freshrss
