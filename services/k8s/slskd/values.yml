@@ -12,6 +12,7 @@ controllers:
         env:
           TZ: Asia/Kathmandu
           SLSKD_REMOTE_CONFIGURATION: "true"
+          SLSKD_NO_AUTH: "true"
           SLSKD_SHARED_DIR: /mnt/media/Music
           SLSKD_DOWNLOADS_DIR: /mnt/media/downloads/music
           SLSKD_INCOMPLETE_DIR: /mnt/media/downloads/music/incomplete
@@ -41,6 +42,7 @@ ingress:
     className: traefik
     annotations:
       traefik.ingress.kubernetes.io/router.entrypoints: web,websecure
+      traefik.ingress.kubernetes.io/router.middlewares: apps-authelia@kubernetescrd
       gethomepage.dev/enabled: "true"
       gethomepage.dev/name: Soulseek
       gethomepage.dev/group: Downloads

@@ -1,8 +1,26 @@
 grafana:
+  grafana.ini:
+    auth:
+      disable_login_form: true
+    auth.anonymous:
+      enabled: false
+    auth.basic:
+      enabled: false
+    auth.proxy:
+      enabled: true
+      header_name: Remote-User
+      header_property: username
+      auto_sign_up: true
+      enable_login_token: false
+    users:
+      auto_assign_org_role: Admin
+      allow_sign_up: false
+
   ingress:
     enabled: true
     ingressClassName: traefik
     annotations:
+      traefik.ingress.kubernetes.io/router.middlewares: apps-authelia@kubernetescrd
       gethomepage.dev/enabled: "true"
       gethomepage.dev/name: Grafana
       gethomepage.dev/group: Infra
@@ -19,6 +37,7 @@ prometheus:
     enabled: true
     ingressClassName: traefik
     annotations:
+      traefik.ingress.kubernetes.io/router.middlewares: apps-authelia@kubernetescrd
       gethomepage.dev/enabled: "true"
       gethomepage.dev/name: Prometheus
       gethomepage.dev/group: Infra
@@ -35,6 +54,7 @@ alertmanager:
     enabled: true
     ingressClassName: traefik
     annotations:
+      traefik.ingress.kubernetes.io/router.middlewares: apps-authelia@kubernetescrd
       gethomepage.dev/enabled: "true"
       gethomepage.dev/name: Alertmanager
       gethomepage.dev/group: Infra

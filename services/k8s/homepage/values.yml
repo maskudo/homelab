@@ -13,6 +13,7 @@ ingress:
     ingressClassName: traefik
     annotations:
       traefik.ingress.kubernetes.io/router.entrypoints: web,websecure
+      traefik.ingress.kubernetes.io/router.middlewares: apps-authelia@kubernetescrd
     hosts:
       - host: home.manujkarki.com.np
         paths:

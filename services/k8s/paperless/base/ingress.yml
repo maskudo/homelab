@@ -3,6 +3,7 @@ kind: Ingress
 metadata:
   name: paperless
   annotations:
+    traefik.ingress.kubernetes.io/router.middlewares: apps-authelia@kubernetescrd
     gethomepage.dev/enabled: "true"
     gethomepage.dev/name: Paperless
     gethomepage.dev/group: Apps

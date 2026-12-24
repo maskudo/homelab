@@ -6,6 +6,7 @@ metadata:
   namespace: apps
   annotations:
     traefik.ingress.kubernetes.io/router.entrypoints: web,websecure
+    traefik.ingress.kubernetes.io/router.middlewares: apps-authelia@kubernetescrd
     gethomepage.dev/enabled: "true"
     gethomepage.dev/name: qBittorrent
     gethomepage.dev/group: Downloads

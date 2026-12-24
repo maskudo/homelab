@@ -28,6 +28,7 @@ ingress:
     className: traefik
     annotations:
       traefik.ingress.kubernetes.io/router.entrypoints: web,websecure
+      traefik.ingress.kubernetes.io/router.middlewares: apps-authelia@kubernetescrd
       gethomepage.dev/enabled: "true"
       gethomepage.dev/name: Prowlarr
       gethomepage.dev/group: Downloads

@@ -2,6 +2,7 @@ ingress:
   enabled: true
   className: traefik
   annotations:
+    traefik.ingress.kubernetes.io/router.middlewares: apps-authelia@kubernetescrd
     gethomepage.dev/enabled: "true"
     gethomepage.dev/name: FreshRSS
     gethomepage.dev/group: Apps

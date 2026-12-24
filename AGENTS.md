@@ -94,14 +94,22 @@ there. Adding a service = drop a new file in `apps/` and commit.
 
 **Sync waves** (`argocd.argoproj.io/sync-wave` annotation) order siblings:
 
-| Wave | Apps                                    |
-|------|-----------------------------------------|
-| -3   | argocd (self-managing)                  |
-| -2   | sops-secrets-operator                   |
-| -1   | reflector                               |
-|  0   | cert-manager                            |
-|  1   | traefik, cnpg-operator                  |
-|  2   | cnpg-cluster, kube-prometheus-stack, everything else |
+| Wave | Apps                                               |
+|------|----------------------------------------------------|
+| -3   | argocd (self-managing)                             |
+| -2   | sops-secrets-operator                              |
+| -1   | reflector                                          |
+|  0   | cert-manager                                       |
+|  1   | traefik, cnpg-operator                             |
+|  2   | kube-prometheus-stack, all app services            |
+|  3   | cnpg-cluster (managed roles reconciled after secrets) |
+
+**Why `cnpg-cluster` is on wave 3**: adding a new managed role to
+`cluster-values.yml` only takes effect when its password Secret exists. If
+cnpg-cluster synced on the same wave as the app that owns the password
+SopsSecret, there's a race — cnpg could try to reconcile the role before
+sops-operator materializes the Secret. Keeping cnpg-cluster on a later wave
+guarantees secrets are in place first.
 
 ## Patterns and conventions
 
@@ -186,6 +194,14 @@ Keep this list honest — if you learn something the hard way, add it.
   managing an app without destroying it: patch out the finalizer first
   (`kubectl patch app foo -p '{"metadata":{"finalizers":null}}' --type=merge`),
   then remove the file.
+- **cnpg managed-role reconciliation is sticky on failure.** If cnpg tries
+  to create a role but the password Secret isn't there yet, it logs
+  `cannotReconcile: secret not found` and parks the role in
+  `pending-reconciliation`. It does NOT retry on secret create — recovery
+  waits for the next full operator resync (minutes to an hour) or a Cluster
+  CR change. Prevention: we run cnpg-cluster on sync-wave 3, after app
+  SopsSecrets land on wave 2. Recovery if stuck: `kubectl rollout restart
+  deploy -n cnpg-system cnpg-operator-cloudnative-pg` forces re-read.
 - **Helm charts with external `$ref` in `values.schema.json` fail to render.**
   Some charts (e.g. `authelia/authelia`) ship a schema that references an
   external URL like `https://charts.authelia.com/definitions.json`. Helm's
