@@ -5,6 +5,10 @@ metadata:
   namespace: apps
   annotations:
     traefik.ingress.kubernetes.io/router.entrypoints: web,websecure
+    gethomepage.dev/enabled: "true"
+    gethomepage.dev/name: Audiobookshelf
+    gethomepage.dev/group: Media
+    gethomepage.dev/icon: audiobookshelf.png
 spec:
   tls:
     - hosts:

@@ -1,0 +1,66 @@
+image:
+  repository: ghcr.io/gethomepage/homepage
+  tag: v1.4.5
+
+enableRbac: true
+
+serviceAccount:
+  create: true
+
+ingress:
+  main:
+    enabled: true
+    ingressClassName: traefik
+    annotations:
+      traefik.ingress.kubernetes.io/router.entrypoints: web,websecure
+    hosts:
+      - host: home.manujkarki.com.np
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - hosts:
+          - home.manujkarki.com.np
+        secretName: apps-certificate-secret
+
+env:
+  - name: HOMEPAGE_ALLOWED_HOSTS
+    value: home.manujkarki.com.np
+
+config:
+  kubernetes:
+    mode: cluster
+  services: []
+  bookmarks: []
+  widgets:
+    - kubernetes:
+        cluster:
+          show: true
+          cpu: true
+          memory: true
+        nodes:
+          show: true
+          cpu: true
+          memory: true
+    - search:
+        provider: duckduckgo
+        target: _blank
+  docker:
+  settingsString: |
+    title: Homelab
+    theme: dark
+    color: slate
+    headerStyle: boxed
+    layout:
+      Media:
+        style: row
+        columns: 3
+      Downloads:
+        style: row
+        columns: 3
+      Apps:
+        style: row
+        columns: 3
+      Infra:
+        style: row
+        columns: 3

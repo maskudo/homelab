@@ -4,6 +4,10 @@ metadata:
   name: atuin
   annotations:
     traefik.ingress.kubernetes.io/router.entrypoints: web,websecure
+    gethomepage.dev/enabled: "true"
+    gethomepage.dev/name: Atuin
+    gethomepage.dev/group: Apps
+    gethomepage.dev/icon: atuin.png
 spec:
   tls:
     - hosts:

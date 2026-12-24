@@ -32,6 +32,10 @@ ingress:
     className: traefik
     annotations:
       traefik.ingress.kubernetes.io/router.entrypoints: web,websecure
+      gethomepage.dev/enabled: "true"
+      gethomepage.dev/name: Radarr
+      gethomepage.dev/group: Downloads
+      gethomepage.dev/icon: radarr.png
     hosts:
       - host: radarr.manujkarki.com.np
         paths:

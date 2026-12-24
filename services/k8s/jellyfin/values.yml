@@ -10,6 +10,10 @@ ingress:
   className: traefik
   annotations:
     traefik.ingress.kubernetes.io/router.entrypoints: web,websecure
+    gethomepage.dev/enabled: "true"
+    gethomepage.dev/name: Jellyfin
+    gethomepage.dev/group: Media
+    gethomepage.dev/icon: jellyfin.png
   hosts:
     - host: jellyfin.manujkarki.com.np
       paths:

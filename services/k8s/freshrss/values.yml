@@ -1,6 +1,11 @@
 ingress:
   enabled: true
   className: traefik
+  annotations:
+    gethomepage.dev/enabled: "true"
+    gethomepage.dev/name: FreshRSS
+    gethomepage.dev/group: Apps
+    gethomepage.dev/icon: freshrss.png
   hosts:
     - host: rss.manujkarki.com.np
       paths:

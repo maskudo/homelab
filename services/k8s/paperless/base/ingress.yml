@@ -2,6 +2,11 @@ apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: paperless
+  annotations:
+    gethomepage.dev/enabled: "true"
+    gethomepage.dev/name: Paperless
+    gethomepage.dev/group: Apps
+    gethomepage.dev/icon: paperless-ngx.png
 spec:
   tls:
     - hosts:

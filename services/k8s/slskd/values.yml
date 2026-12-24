@@ -41,6 +41,10 @@ ingress:
     className: traefik
     annotations:
       traefik.ingress.kubernetes.io/router.entrypoints: web,websecure
+      gethomepage.dev/enabled: "true"
+      gethomepage.dev/name: Soulseek
+      gethomepage.dev/group: Downloads
+      gethomepage.dev/icon: slskd.png
     hosts:
       - host: slskd.manujkarki.com.np
         paths:

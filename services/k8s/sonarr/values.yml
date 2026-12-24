@@ -32,6 +32,10 @@ ingress:
     className: traefik
     annotations:
       traefik.ingress.kubernetes.io/router.entrypoints: web,websecure
+      gethomepage.dev/enabled: "true"
+      gethomepage.dev/name: Sonarr
+      gethomepage.dev/group: Downloads
+      gethomepage.dev/icon: sonarr.png
     hosts:
       - host: sonarr.manujkarki.com.np
         paths:

@@ -20,6 +20,10 @@ server:
     annotations:
       cert-manager.io/cluster-issuer: letsencrypt-prod
       external-dns.alpha.kubernetes.io/hostname: argocd.manujkarki.com.np
+      gethomepage.dev/enabled: "true"
+      gethomepage.dev/name: ArgoCD
+      gethomepage.dev/group: Infra
+      gethomepage.dev/icon: argo-cd.png
     extraTls:
       - hosts:
           - argocd.manujkarki.com.np

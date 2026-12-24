@@ -2,6 +2,11 @@ grafana:
   ingress:
     enabled: true
     ingressClassName: traefik
+    annotations:
+      gethomepage.dev/enabled: "true"
+      gethomepage.dev/name: Grafana
+      gethomepage.dev/group: Infra
+      gethomepage.dev/icon: grafana.png
     hosts:
       - grafana.manujkarki.com.np
     tls:
@@ -13,6 +18,11 @@ prometheus:
   ingress:
     enabled: true
     ingressClassName: traefik
+    annotations:
+      gethomepage.dev/enabled: "true"
+      gethomepage.dev/name: Prometheus
+      gethomepage.dev/group: Infra
+      gethomepage.dev/icon: prometheus.png
     hosts:
       - prometheus.manujkarki.com.np
     tls:
@@ -24,6 +34,11 @@ alertmanager:
   ingress:
     enabled: true
     ingressClassName: traefik
+    annotations:
+      gethomepage.dev/enabled: "true"
+      gethomepage.dev/name: Alertmanager
+      gethomepage.dev/group: Infra
+      gethomepage.dev/icon: alertmanager.png
     hosts:
       - alertmanager.manujkarki.com.np
     tls:

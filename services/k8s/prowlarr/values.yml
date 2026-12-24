@@ -28,6 +28,10 @@ ingress:
     className: traefik
     annotations:
       traefik.ingress.kubernetes.io/router.entrypoints: web,websecure
+      gethomepage.dev/enabled: "true"
+      gethomepage.dev/name: Prowlarr
+      gethomepage.dev/group: Downloads
+      gethomepage.dev/icon: prowlarr.png
     hosts:
       - host: prowlarr.manujkarki.com.np
         paths:

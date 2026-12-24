@@ -4,6 +4,10 @@ metadata:
   name: immich
   annotations:
     traefik.ingress.kubernetes.io/router.entrypoints: web,websecure
+    gethomepage.dev/enabled: "true"
+    gethomepage.dev/name: Immich
+    gethomepage.dev/group: Apps
+    gethomepage.dev/icon: immich.png
 spec:
   tls:
     - hosts:
