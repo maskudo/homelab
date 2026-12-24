@@ -75,7 +75,7 @@ spec:
         app: paperless-redis
     spec:
       containers:
-        - image: docker.io/library/redis:7
+        - image: docker.io/library/redis:8
           name: paperless-redis
           ports:
             - containerPort: 6379
@@ -107,7 +107,7 @@ spec:
         app: paperless-postgres
     spec:
       containers:
-        - image: postgres:17.12
+        - image: postgres:19.0
           name: paperless-postgres
           ports:
             - containerPort: 5432
