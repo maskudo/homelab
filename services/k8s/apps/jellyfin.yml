@@ -16,7 +16,7 @@ spec:
       ref: src
     - repoURL: https://jellyfin.github.io/jellyfin-helm
       chart: "jellyfin"
-      targetRevision: 2.7.0
+      targetRevision: 3.7.0
       helm:
         valueFiles:
           - $src/services/k8s/jellyfin/values.yml

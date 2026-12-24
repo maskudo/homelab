@@ -13,7 +13,7 @@ spec:
       ref: src
     - repoURL: https://argoproj.github.io/argo-helm
       chart: argo-cd
-      targetRevision: "9.7.1"
+      targetRevision: "10.20.13"
       helm:
         valueFiles:
           - $src/services/k8s/argocd/values.yml
