@@ -13,7 +13,7 @@ spec:
       ref: src
     - repoURL: https://seaweedfs.github.io/seaweedfs/helm
       chart: seaweedfs
-      targetRevision: "4.0.405"
+      targetRevision: "4.59.0"
       helm:
         valueFiles:
           - $src/services/k8s/seaweedfs/values.yml
