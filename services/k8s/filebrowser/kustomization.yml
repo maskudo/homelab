@@ -6,3 +6,11 @@ resources:
   - pvc.yml
   - service.yml
   - ingress.yml
+
+configMapGenerator:
+  - name: filebrowser-config
+    files:
+      - config.yaml
+    options:
+      labels:
+        app: filebrowser

@@ -1,0 +1,22 @@
+http:
+  port: 80
+  trustProxyHeaders: true
+
+server:
+  sources:
+    - path: /srv
+      name: media
+      config:
+        defaultEnabled: true
+        defaultPermissions:
+          view: true
+          download: true
+          modify: true
+          create: true
+
+frontend:
+  name: Files
+
+auth:
+  methods:
+    noauth: true
