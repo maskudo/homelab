@@ -14,8 +14,8 @@ controllers:
           SLSKD_REMOTE_CONFIGURATION: "true"
           SLSKD_NO_AUTH: "true"
           SLSKD_SHARED_DIR: /mnt/media/Music
-          SLSKD_DOWNLOADS_DIR: /mnt/media/downloads/music
-          SLSKD_INCOMPLETE_DIR: /mnt/media/downloads/music/incomplete
+          SLSKD_DOWNLOADS_DIR: /mnt/media/Downloads/slskd
+          SLSKD_INCOMPLETE_DIR: /mnt/media/Downloads/slskd/incomplete
         resources:
           requests:
             memory: 256Mi
