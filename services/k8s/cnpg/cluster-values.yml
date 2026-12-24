@@ -25,6 +25,14 @@ cluster:
       superuser: true
       passwordSecret:
         name: cnpg-freshrss-user
+
+    - name: authelia
+      ensure: present
+      comment: authelia
+      login: true
+      superuser: true
+      passwordSecret:
+        name: cnpg-authelia-user
 backups:
   enabled: true
   retentionPolicy: "15d"

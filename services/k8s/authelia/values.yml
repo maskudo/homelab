@@ -1,0 +1,123 @@
+pod:
+  kind: Deployment
+  replicas: 1
+  extraVolumes:
+    - name: authelia-users
+      secret:
+        secretName: authelia-secrets
+        items:
+          - key: users_database.yml
+            path: users_database.yml
+  extraVolumeMounts:
+    - name: authelia-users
+      mountPath: /config/users_database.yml
+      subPath: users_database.yml
+      readOnly: true
+  resources:
+    requests:
+      memory: 64Mi
+      cpu: 50m
+    limits:
+      memory: 256Mi
+
+service:
+  type: ClusterIP
+  port: 80
+
+ingress:
+  enabled: true
+  className: traefik
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: web,websecure
+    gethomepage.dev/enabled: "true"
+    gethomepage.dev/name: Authelia
+    gethomepage.dev/group: Infra
+    gethomepage.dev/icon: authelia.png
+  tls:
+    enabled: true
+    secret: apps-certificate-secret
+
+persistence:
+  enabled: false
+
+secret:
+  existingSecret: authelia-secrets
+
+configMap:
+  disabled: false
+
+  server:
+    address: 'tcp://0.0.0.0:9091'
+
+  log:
+    level: 'info'
+
+  totp:
+    disable: false
+    issuer: manujkarki.com.np
+
+  webauthn:
+    disable: false
+    display_name: 'homelab'
+
+  authentication_backend:
+    password_reset:
+      disable: true
+    password_change:
+      disable: true
+    refresh_interval: '5 minutes'
+    file:
+      enabled: true
+      path: '/config/users_database.yml'
+      watch: false
+      password:
+        algorithm: argon2
+        argon2:
+          variant: argon2id
+
+  access_control:
+    default_policy: 'deny'
+    rules:
+      - domain:
+          - 'sonarr.manujkarki.com.np'
+          - 'radarr.manujkarki.com.np'
+          - 'lidarr.manujkarki.com.np'
+          - 'prowlarr.manujkarki.com.np'
+        resources:
+          - '^/api(/|$).*'
+        policy: 'bypass'
+      - domain: '*.manujkarki.com.np'
+        policy: 'one_factor'
+
+  session:
+    name: 'authelia_session'
+    same_site: 'lax'
+    expiration: '1 hour'
+    inactivity: '15 minutes'
+    remember_me: '1 month'
+    cookies:
+      - subdomain: 'auth'
+        domain: 'manujkarki.com.np'
+        authelia_url: 'https://auth.manujkarki.com.np'
+        default_redirection_url: 'https://home.manujkarki.com.np'
+
+  regulation:
+    modes:
+      - 'user'
+    max_retries: 3
+    find_time: '2 minutes'
+    ban_time: '5 minutes'
+
+  storage:
+    postgres:
+      enabled: true
+      address: 'tcp://cnpg-cluster-rw.database.svc.cluster.local:5432'
+      database: 'authelia'
+      schema: 'public'
+      username: 'authelia'
+
+  notifier:
+    disable_startup_check: true
+    filesystem:
+      enabled: true
+      filename: '/config/notification.txt'
