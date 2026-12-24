@@ -59,8 +59,8 @@ volumes:
 
 volumeMounts:
   - name: music
-    mountPath: /media/Music
+    mountPath: /mnt/media/Music
   - name: shows
-    mountPath: /media/Shows
+    mountPath: /mnt/media/Shows
   - name: movies
-    mountPath: /media/Movies
+    mountPath: /mnt/media/Movies

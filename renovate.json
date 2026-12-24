@@ -3,8 +3,7 @@
   "extends": [
     "config:recommended",
     ":dependencyDashboard",
-    ":semanticCommits",
-    ":maintainLockFilesWeekly"
+    ":semanticCommits"
   ],
   "timezone": "Asia/Kathmandu",
   "schedule": ["* 0-5 * * 1"],
@@ -55,6 +54,12 @@
       "description": "Pin digest for :latest / :release rolling tags so updates become visible",
       "matchCurrentValue": "/^(latest|release|main|stable)$/",
       "pinDigests": true
+    },
+    {
+      "description": "Reflector's OCI repoURL already includes the chart path; override so lookup doesn't double it",
+      "matchFileNames": ["services/k8s/apps/reflector.yml"],
+      "matchDepNames": ["reflector"],
+      "packageName": "ghcr.io/emberstack/helm-charts/reflector"
     }
   ]
 }

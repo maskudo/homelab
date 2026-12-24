@@ -1,14 +1,11 @@
 deployment:
   replicas: 1
 
-crds:
-  enabled: true
+log:
+  level: DEBUG
 
-logs:
-  general:
-    level: DEBUG
-  access:
-    enabled: true
+accessLog:
+  enabled: true
 
 ingressRoute:
   dashboard:
