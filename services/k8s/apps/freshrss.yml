@@ -16,7 +16,7 @@ spec:
       ref: src
     - repoURL: https://charts.christianhuth.de
       chart: "freshrss"
-      targetRevision: 2.5.2
+      targetRevision: 2.18.5
       helm:
         valueFiles:
           - $src/services/k8s/freshrss/values.yml
