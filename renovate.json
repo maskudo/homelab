@@ -1,0 +1,60 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    ":dependencyDashboard",
+    ":semanticCommits",
+    ":maintainLockFilesWeekly"
+  ],
+  "timezone": "Asia/Kathmandu",
+  "schedule": ["* 0-5 * * 1"],
+  "prConcurrentLimit": 10,
+  "prHourlyLimit": 0,
+  "ignorePaths": [
+    "**/*.sops.yml",
+    "**/*.sops.yaml",
+    "key.txt"
+  ],
+  "argocd": {
+    "managerFilePatterns": [
+      "/^services/k8s/apps/.*\\.ya?ml$/",
+      "/^services/k8s/bootstrap/.*\\.ya?ml$/"
+    ]
+  },
+  "kubernetes": {
+    "managerFilePatterns": [
+      "/^services/k8s/.*\\.ya?ml$/"
+    ]
+  },
+  "helm-values": {
+    "managerFilePatterns": [
+      "/^services/k8s/.*/values\\.ya?ml$/"
+    ]
+  },
+  "packageRules": [
+    {
+      "description": "Group the big infra charts separately so they get individual scrutiny",
+      "matchDepNames": ["kube-prometheus-stack", "cloudnative-pg", "cluster"],
+      "groupName": "infrastructure charts",
+      "labels": ["renovate", "infra"]
+    },
+    {
+      "description": "Group all other ArgoCD-managed helm charts",
+      "matchManagers": ["argocd"],
+      "matchDepNames": ["!kube-prometheus-stack", "!cloudnative-pg", "!cluster"],
+      "groupName": "helm charts",
+      "labels": ["renovate", "charts"]
+    },
+    {
+      "description": "Group all container image bumps",
+      "matchDatasources": ["docker"],
+      "groupName": "container images",
+      "labels": ["renovate", "images"]
+    },
+    {
+      "description": "Pin digest for :latest / :release rolling tags so updates become visible",
+      "matchCurrentValue": "/^(latest|release|main|stable)$/",
+      "pinDigests": true
+    }
+  ]
+}
