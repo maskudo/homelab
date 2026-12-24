@@ -19,6 +19,13 @@ spec:
       containers:
         - name: qbittorrent
           image: lscr.io/linuxserver/qbittorrent:20.04.1
+          env:
+            - name: PUID
+              value: "1000"
+            - name: PGID
+              value: "1000"
+            - name: TZ
+              value: Asia/Kathmandu
           ports:
             - containerPort: 8080
               name: webui
@@ -31,7 +38,7 @@ spec:
               cpu: "500m"
           volumeMounts:
             - name: media
-              mountPath: /downloads
+              mountPath: /mnt/media
             - name: qbittorrent-config
               mountPath: /config
       volumes:

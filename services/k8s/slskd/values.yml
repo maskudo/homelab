@@ -1,0 +1,69 @@
+defaultPodOptions:
+  securityContext:
+    fsGroup: 1000
+
+controllers:
+  slskd:
+    containers:
+      app:
+        image:
+          repository: slskd/slskd
+          tag: 0.26.2
+        env:
+          TZ: Asia/Kathmandu
+          SLSKD_REMOTE_CONFIGURATION: "true"
+          SLSKD_SHARED_DIR: /mnt/media/Music
+          SLSKD_DOWNLOADS_DIR: /mnt/media/downloads/music
+          SLSKD_INCOMPLETE_DIR: /mnt/media/downloads/music/incomplete
+        resources:
+          requests:
+            memory: 256Mi
+            cpu: 100m
+          limits:
+            memory: 1Gi
+
+service:
+  app:
+    controller: slskd
+    ports:
+      http:
+        port: 5030
+  peer:
+    controller: slskd
+    type: LoadBalancer
+    ports:
+      slsk:
+        port: 50300
+        targetPort: 50300
+
+ingress:
+  app:
+    className: traefik
+    annotations:
+      traefik.ingress.kubernetes.io/router.entrypoints: web,websecure
+    hosts:
+      - host: slskd.manujkarki.com.np
+        paths:
+          - path: /
+            pathType: Prefix
+            service:
+              identifier: app
+              port: http
+    tls:
+      - hosts:
+          - slskd.manujkarki.com.np
+        secretName: apps-certificate-secret
+
+persistence:
+  config:
+    enabled: true
+    accessMode: ReadWriteOnce
+    size: 1Gi
+    storageClass: local-path
+    globalMounts:
+      - path: /app
+  media:
+    type: hostPath
+    hostPath: /mnt/media
+    globalMounts:
+      - path: /mnt/media
