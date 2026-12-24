@@ -33,6 +33,7 @@ ingress:
     gethomepage.dev/name: Authelia
     gethomepage.dev/group: Infra
     gethomepage.dev/icon: authelia.png
+    gethomepage.dev/pod-selector: app.kubernetes.io/name=authelia
   tls:
     enabled: true
     secret: apps-certificate-secret

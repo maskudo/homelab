@@ -33,6 +33,7 @@ ingress:
       gethomepage.dev/name: Prowlarr
       gethomepage.dev/group: Downloads
       gethomepage.dev/icon: prowlarr.png
+      gethomepage.dev/pod-selector: app.kubernetes.io/name=prowlarr
     hosts:
       - host: prowlarr.manujkarki.com.np
         paths:

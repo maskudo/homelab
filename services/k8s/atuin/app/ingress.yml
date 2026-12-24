@@ -8,6 +8,7 @@ metadata:
     gethomepage.dev/name: Atuin
     gethomepage.dev/group: Apps
     gethomepage.dev/icon: atuin.png
+    gethomepage.dev/pod-selector: io.kompose.service=atuin
 spec:
   tls:
     - hosts:

@@ -9,6 +9,7 @@ metadata:
     gethomepage.dev/name: Files
     gethomepage.dev/group: Apps
     gethomepage.dev/icon: filebrowser.png
+    gethomepage.dev/pod-selector: app=filebrowser
 spec:
   tls:
     - hosts:

@@ -36,9 +36,7 @@ config:
   widgets:
     - kubernetes:
         cluster:
-          show: true
-          cpu: true
-          memory: true
+          show: false
         nodes:
           show: true
           cpu: true

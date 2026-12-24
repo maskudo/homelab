@@ -37,6 +37,7 @@ ingress:
       gethomepage.dev/name: Radarr
       gethomepage.dev/group: Downloads
       gethomepage.dev/icon: radarr.png
+      gethomepage.dev/pod-selector: app.kubernetes.io/name=radarr
     hosts:
       - host: radarr.manujkarki.com.np
         paths:

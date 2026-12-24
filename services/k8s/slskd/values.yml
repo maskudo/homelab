@@ -47,6 +47,7 @@ ingress:
       gethomepage.dev/name: Soulseek
       gethomepage.dev/group: Downloads
       gethomepage.dev/icon: slskd.png
+      gethomepage.dev/pod-selector: app.kubernetes.io/name=slskd
     hosts:
       - host: slskd.manujkarki.com.np
         paths:

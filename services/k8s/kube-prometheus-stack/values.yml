@@ -25,6 +25,7 @@ grafana:
       gethomepage.dev/name: Grafana
       gethomepage.dev/group: Infra
       gethomepage.dev/icon: grafana.png
+      gethomepage.dev/pod-selector: app.kubernetes.io/name=grafana
     hosts:
       - grafana.manujkarki.com.np
     tls:
@@ -42,6 +43,7 @@ prometheus:
       gethomepage.dev/name: Prometheus
       gethomepage.dev/group: Infra
       gethomepage.dev/icon: prometheus.png
+      gethomepage.dev/pod-selector: app.kubernetes.io/name=prometheus
     hosts:
       - prometheus.manujkarki.com.np
     tls:
@@ -59,6 +61,7 @@ alertmanager:
       gethomepage.dev/name: Alertmanager
       gethomepage.dev/group: Infra
       gethomepage.dev/icon: alertmanager.png
+      gethomepage.dev/pod-selector: app.kubernetes.io/name=alertmanager
     hosts:
       - alertmanager.manujkarki.com.np
     tls:

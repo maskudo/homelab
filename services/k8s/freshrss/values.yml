@@ -7,6 +7,7 @@ ingress:
     gethomepage.dev/name: FreshRSS
     gethomepage.dev/group: Apps
     gethomepage.dev/icon: freshrss.png
+    gethomepage.dev/pod-selector: app.kubernetes.io/name=freshrss
   hosts:
     - host: rss.manujkarki.com.np
       paths:

@@ -24,6 +24,7 @@ server:
       gethomepage.dev/name: ArgoCD
       gethomepage.dev/group: Infra
       gethomepage.dev/icon: argo-cd.png
+      gethomepage.dev/pod-selector: app.kubernetes.io/name=argocd-server
     extraTls:
       - hosts:
           - argocd.manujkarki.com.np

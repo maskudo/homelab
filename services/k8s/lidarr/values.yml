@@ -37,6 +37,7 @@ ingress:
       gethomepage.dev/name: Lidarr
       gethomepage.dev/group: Downloads
       gethomepage.dev/icon: lidarr.png
+      gethomepage.dev/pod-selector: app.kubernetes.io/name=lidarr
     hosts:
       - host: lidarr.manujkarki.com.np
         paths:
