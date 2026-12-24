@@ -13,7 +13,7 @@ spec:
       ref: src
     - repoURL: https://cloudnative-pg.github.io/charts
       chart: "cloudnative-pg"
-      targetRevision: 0.27.0
+      targetRevision: 0.30.0
       helm:
         valueFiles:
           - $src/services/k8s/cnpg/operator-values.yml
@@ -47,7 +47,7 @@ spec:
       ref: src
     - repoURL: https://cloudnative-pg.github.io/charts
       chart: "cluster"
-      targetRevision: 0.5.0
+      targetRevision: 0.9.0
       helm:
         valueFiles:
           - $src/services/k8s/cnpg/cluster-values.yml
