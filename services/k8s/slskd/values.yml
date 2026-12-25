@@ -1,5 +1,7 @@
 defaultPodOptions:
   securityContext:
+    runAsUser: 1000
+    runAsGroup: 1000
     fsGroup: 1000
 
 controllers:
@@ -16,6 +18,9 @@ controllers:
           SLSKD_SHARED_DIR: /mnt/media/Music
           SLSKD_DOWNLOADS_DIR: /mnt/media/Downloads/slskd
           SLSKD_INCOMPLETE_DIR: /mnt/media/Downloads/slskd/incomplete
+        envFrom:
+          - secretRef:
+              name: slskd-soulseek
         resources:
           requests:
             memory: 256Mi

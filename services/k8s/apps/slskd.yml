@@ -12,6 +12,9 @@ spec:
   sources:
     - repoURL: "https://github.com/maskudo/homelab"
       targetRevision: main
+      path: services/k8s/slskd
+    - repoURL: "https://github.com/maskudo/homelab"
+      targetRevision: main
       ref: src
     - repoURL: https://bjw-s-labs.github.io/helm-charts
       chart: app-template
