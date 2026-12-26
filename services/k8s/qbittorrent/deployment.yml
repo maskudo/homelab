@@ -50,4 +50,3 @@ spec:
           persistentVolumeClaim:
             claimName: qbittorrent-config-pvc
       restartPolicy: Always
-

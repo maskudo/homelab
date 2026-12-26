@@ -1,0 +1,18 @@
+title = "homelab gitleaks config"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "SOPS-encrypted files — ciphertext is not a real secret leak"
+paths = [
+  '''.*\.sops\.ya?ml$''',
+]
+
+[[allowlists]]
+description = "Pre-sops committed secrets, never used in prod"
+commits = [
+  "1bc3207fa589a4e18f153d2ea1e0240283110320",
+  "bc10f52a088c9a412b9fcb931d525dd176d732a3",
+  "b68f7f4856a5ac869773dc6cc9d6cb4f362805ff",
+]

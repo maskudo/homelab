@@ -28,10 +28,22 @@
         {
           default = pkgs.mkShell {
             buildInputs = with pkgs; [
+              # secrets
               age
               sops
               ssh-to-age
+
+              # k8s + gitops
+              kubectl
+              kustomize
+              kubernetes-helm
               argocd
+
+              # CI parity (match .github/workflows/validate.yml)
+              conftest
+              kubeconform
+              yamllint
+              gitleaks
             ];
           };
         }
