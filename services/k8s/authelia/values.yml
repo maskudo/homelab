@@ -8,10 +8,21 @@ pod:
         items:
           - key: users_database.yml
             path: users_database.yml
+    - name: oidc-secrets
+      secret:
+        secretName: authelia-secrets
+        items:
+          - key: identity_providers.oidc.jwks.rsa.key.pem
+            path: jwks.rsa.pem
+          - key: identity_providers.oidc.clients.filebrowser.client_secret.digest
+            path: filebrowser.client_secret.digest
   extraVolumeMounts:
     - name: authelia-users
       mountPath: /config/users_database.yml
       subPath: users_database.yml
+      readOnly: true
+    - name: oidc-secrets
+      mountPath: /secrets/oidc
       readOnly: true
   resources:
     requests:
@@ -116,6 +127,38 @@ configMap:
       database: 'authelia'
       schema: 'public'
       username: 'authelia'
+
+  identity_providers:
+    oidc:
+      enabled: true
+      hmac_secret:
+        disabled: false
+      jwks:
+        - key_id: 'rsa-2048-1'
+          algorithm: 'RS256'
+          use: 'sig'
+          key:
+            path: '/secrets/oidc/jwks.rsa.pem'
+      clients:
+        - client_id: 'filebrowser'
+          client_name: 'FileBrowser'
+          client_secret:
+            path: '/secrets/oidc/filebrowser.client_secret.digest'
+          public: false
+          authorization_policy: 'one_factor'
+          require_pkce: false
+          redirect_uris:
+            - 'https://file.manujkarki.com.np/api/auth/oidc/callback'
+          scopes:
+            - 'openid'
+            - 'profile'
+            - 'groups'
+            - 'email'
+          response_types:
+            - 'code'
+          grant_types:
+            - 'authorization_code'
+          token_endpoint_auth_method: 'client_secret_basic'
 
   notifier:
     disable_startup_check: true

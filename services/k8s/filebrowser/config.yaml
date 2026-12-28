@@ -19,4 +19,17 @@ frontend:
 
 auth:
   methods:
-    noauth: true
+    password:
+      enabled: true
+    oidc:
+      enabled: true
+      clientId: 'filebrowser'
+      clientSecret: '${FILEBROWSER_OIDC_CLIENT_SECRET}'
+      issuerUrl: 'https://auth.manujkarki.com.np'
+      scopes: 'openid profile email groups'
+      userIdentifier: 'preferred_username'
+      disableVerifyTLS: false
+      logoutRedirectUrl: ''
+      createUser: true
+      adminGroup: 'admin'
+      groupsClaim: 'groups'

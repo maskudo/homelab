@@ -6,6 +6,7 @@ resources:
   - pvc.yml
   - service.yml
   - ingress.yml
+  - oidc-client-secret.sops.yml
 
 configMapGenerator:
   - name: filebrowser-config

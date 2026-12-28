@@ -44,6 +44,12 @@ spec:
             initialDelaySeconds: 5
             timeoutSeconds: 3
             periodSeconds: 10
+          env:
+            - name: FILEBROWSER_OIDC_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: filebrowser-oidc-secret
+                  key: client_secret
           ports:
             - containerPort: 80
               name: default
