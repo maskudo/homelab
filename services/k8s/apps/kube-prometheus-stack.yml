@@ -12,6 +12,9 @@ spec:
   sources:
     - repoURL: "https://github.com/maskudo/homelab"
       targetRevision: main
+      path: services/k8s/kube-prometheus-stack
+    - repoURL: "https://github.com/maskudo/homelab"
+      targetRevision: main
       ref: src
     - repoURL: https://prometheus-community.github.io/helm-charts
       chart: kube-prometheus-stack

@@ -12,6 +12,27 @@ global:
 configs:
   params:
     server.insecure: true
+  cm:
+    url: 'https://argocd.manujkarki.com.np'
+    oidc.config: |
+      name: Authelia
+      issuer: https://auth.manujkarki.com.np
+      clientID: argocd
+      clientSecret: $argocd-oidc-secret:clientSecret
+      cliClientID: argocd-cli
+      requestedScopes:
+        - openid
+        - profile
+        - email
+        - groups
+      requestedIDTokenClaims:
+        groups:
+          essential: true
+  rbac:
+    scopes: '[groups]'
+    policy.default: 'role:readonly'
+    policy.csv: |
+      g, admin, role:admin
 
 server:
   ingress:

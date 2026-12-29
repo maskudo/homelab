@@ -12,6 +12,9 @@ spec:
   sources:
     - repoURL: "https://github.com/maskudo/homelab"
       targetRevision: main
+      path: services/k8s/argocd
+    - repoURL: "https://github.com/maskudo/homelab"
+      targetRevision: main
       ref: src
     - repoURL: https://argoproj.github.io/argo-helm
       chart: argo-cd
