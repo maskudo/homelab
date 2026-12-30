@@ -12,7 +12,8 @@
   "ignorePaths": [
     "**/*.sops.yml",
     "**/*.sops.yaml",
-    "key.txt"
+    "key.txt",
+    "services/docker/**"
   ],
   "argocd": {
     "managerFilePatterns": [
