@@ -61,7 +61,9 @@
       "description": "Reflector's OCI repoURL already includes the chart path; override so lookup doesn't double it",
       "matchFileNames": ["services/k8s/apps/reflector.yml"],
       "matchDatasources": ["docker"],
-      "packageName": "ghcr.io/emberstack/helm-charts/reflector"
+      "matchPackageNames": [
+        "ghcr.io/emberstack/helm-charts/reflector"
+      ]
     }
   ]
 }
