@@ -9,6 +9,7 @@
   "schedule": ["* 0-5 * * 1"],
   "prConcurrentLimit": 10,
   "prHourlyLimit": 0,
+  "rebaseWhen": "behind-base-branch",
   "ignorePaths": [
     "**/*.sops.yml",
     "**/*.sops.yaml",
@@ -59,7 +60,7 @@
     {
       "description": "Reflector's OCI repoURL already includes the chart path; override so lookup doesn't double it",
       "matchFileNames": ["services/k8s/apps/reflector.yml"],
-      "matchDepNames": ["reflector"],
+      "matchDatasources": ["docker"],
       "packageName": "ghcr.io/emberstack/helm-charts/reflector"
     }
   ]
