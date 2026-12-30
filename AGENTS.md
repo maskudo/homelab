@@ -199,9 +199,16 @@ Keep this list honest — if you learn something the hard way, add it.
   `cannotReconcile: secret not found` and parks the role in
   `pending-reconciliation`. It does NOT retry on secret create — recovery
   waits for the next full operator resync (minutes to an hour) or a Cluster
-  CR change. Prevention: we run cnpg-cluster on sync-wave 3, after app
-  SopsSecrets land on wave 2. Recovery if stuck: `kubectl rollout restart
-  deploy -n cnpg-system cnpg-operator-cloudnative-pg` forces re-read.
+  CR change. Sync-wave ordering (apps on wave 2, cnpg-cluster on wave 3)
+  helps but doesn't fully prevent it: `SopsSecret → Secret` materialization
+  is async, so the operator can read the Cluster CR update *before* the
+  Secret lands on a fast Argo sync. **Especially when adding a new managed
+  role to an already-running cluster, assume you will need the restart.**
+  Diagnosis: `kubectl get cluster -n database <name> -o
+  jsonpath='{.status.managedRolesStatus.cannotReconcile}'` will show the
+  stuck role. Recovery: `kubectl rollout restart deploy -n cnpg-system
+  cnpg-operator-cloudnative-pg` forces a full re-read. Pod's next retry
+  (within ~30s of restart) will then auth successfully.
 - **Helm charts with external `$ref` in `values.schema.json` fail to render.**
   Some charts (e.g. `authelia/authelia`) ship a schema that references an
   external URL like `https://charts.authelia.com/definitions.json`. Helm's

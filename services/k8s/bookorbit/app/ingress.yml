@@ -1,0 +1,27 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: bookorbit
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: web,websecure
+    gethomepage.dev/enabled: "true"
+    gethomepage.dev/name: BookOrbit
+    gethomepage.dev/group: Apps
+    gethomepage.dev/icon: bookorbit.png
+    gethomepage.dev/pod-selector: app=bookorbit
+spec:
+  tls:
+    - hosts:
+        - bookorbit.manujkarki.com.np
+      secretName: apps-certificate-secret
+  rules:
+    - host: bookorbit.manujkarki.com.np
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: bookorbit
+                port:
+                  number: 80

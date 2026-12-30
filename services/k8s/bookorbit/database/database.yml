@@ -1,0 +1,10 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: bookorbit
+  namespace: database
+spec:
+  name: bookorbit
+  owner: bookorbit
+  cluster:
+    name: cnpg-cluster-v2
