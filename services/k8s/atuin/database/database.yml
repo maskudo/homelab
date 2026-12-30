@@ -6,4 +6,4 @@ spec:
   name: atuin
   owner: atuin
   cluster:
-    name: cnpg-cluster
+    name: cnpg-cluster-v2

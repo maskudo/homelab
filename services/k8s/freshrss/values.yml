@@ -33,5 +33,5 @@ externalPostgresql:
     usernameKey: username
     userPasswordKey: password
     database: freshrss
-  hostname: cnpg-cluster-rw.database.svc.cluster.local
+  hostname: cnpg-cluster-v2-rw.database.svc.cluster.local
   port: 5432

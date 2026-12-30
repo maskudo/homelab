@@ -127,7 +127,7 @@ configMap:
   storage:
     postgres:
       enabled: true
-      address: 'tcp://cnpg-cluster-rw.database.svc.cluster.local:5432'
+      address: 'tcp://cnpg-cluster-v2-rw.database.svc.cluster.local:5432'
       database: 'authelia'
       schema: 'public'
       username: 'authelia'
