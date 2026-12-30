@@ -1,3 +1,14 @@
+# Git hooks (lefthook)
+
+After entering the dev shell for the first time in a clone, install the hooks:
+
+```bash
+lefthook install
+```
+
+This wires up `.git/hooks/pre-commit` to run yamllint, kubeconform, conftest,
+and gitleaks against staged changes. Config lives in `lefthook.yml`.
+
 # Using sops and age
 
 ## Create age key from ssh private key

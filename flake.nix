@@ -44,6 +44,9 @@
               kubeconform
               yamllint
               gitleaks
+
+              # git hooks (see lefthook.yml); run `lefthook install` once per clone
+              lefthook
             ];
           };
         }
