@@ -1,0 +1,41 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: cnpg-cluster-v2
+  namespace: database
+spec:
+  instances: 1
+  imageName: "ghcr.io/cloudnative-pg/postgresql:18.7-202612280809-minimal-trixie"
+  storage:
+    size: 10Gi
+    storageClass: "local-path"
+  postgresql:
+    extensions:
+      - name: pgvector
+        image:
+          reference: "ghcr.io/cloudnative-pg/pgvector:0.8.7-202612101255-18-trixie"
+  monitoring:
+    enablePodMonitor: true
+  managed:
+    roles:
+      - name: authelia
+        ensure: present
+        comment: authelia
+        login: true
+        superuser: true
+        passwordSecret:
+          name: cnpg-authelia-user
+      - name: freshrss
+        ensure: present
+        comment: freshrss
+        login: true
+        superuser: true
+        passwordSecret:
+          name: cnpg-freshrss-user
+      - name: atuin
+        ensure: present
+        comment: atuin
+        login: true
+        superuser: true
+        passwordSecret:
+          name: cnpg-atuin-user

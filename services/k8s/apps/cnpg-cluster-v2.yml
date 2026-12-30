@@ -1,0 +1,36 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: cnpg-cluster-v2
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+  annotations:
+    argocd.argoproj.io/sync-wave: "3"
+spec:
+  project: default
+  source:
+    repoURL: "https://github.com/maskudo/homelab"
+    path: services/k8s/cnpg-v2
+    targetRevision: main
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: database
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
+      - RespectIgnoreDifferences=true
+    automated:
+      prune: true
+      selfHeal: true
+  ignoreDifferences:
+    # Raw Cluster CR (no chart): the cnpg operator defaults ~20 spec fields
+    # (affinity, probes, resources, timeouts, etc.) via admission webhook.
+    # SSA field ownership: ignore whatever the operator owns, keep managing
+    # only fields we write ourselves. Alternative would be listing every
+    # jsonPointer by hand, which rots as cnpg adds defaults.
+    - group: postgresql.cnpg.io
+      kind: Cluster
+      managedFieldsManagers:
+        - cloudnative-pg
