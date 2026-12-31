@@ -34,6 +34,8 @@ spec:
               value: "1000"
             - name: APP_URL
               value: https://bookorbit.manujkarki.com.np
+            - name: OIDC_ALLOW_LOCAL_ISSUERS
+              value: "true"
             - name: POSTGRES_HOST
               value: cnpg-cluster-v2-rw.database.svc.cluster.local
             - name: POSTGRES_PORT
