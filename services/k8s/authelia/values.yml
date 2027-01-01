@@ -147,6 +147,14 @@ configMap:
           use: 'sig'
           key:
             path: '/secrets/oidc/jwks.rsa.pem'
+      claims_policies:
+        default:
+          id_token:
+            - groups
+            - email
+            - email_verified
+            - preferred_username
+            - name
       clients:
         - client_id: 'filebrowser'
           client_name: 'FileBrowser'
@@ -213,6 +221,7 @@ configMap:
           client_secret:
             path: '/secrets/oidc/grafana.client_secret.digest'
           public: false
+          claims_policy: 'default'
           authorization_policy: 'one_factor'
           require_pkce: true
           pkce_challenge_method: 'S256'
@@ -228,6 +237,10 @@ configMap:
           grant_types:
             - 'authorization_code'
           token_endpoint_auth_method: 'client_secret_basic'
+          # Issue JWT access tokens so Grafana can read claims (incl. groups)
+          # directly instead of the opaque-token → userinfo roundtrip that
+          # silently loses the groups claim in 4.39+.
+          access_token_signed_response_alg: 'RS256'
 
         - client_id: 'bookorbit'
           client_name: 'BookOrbit'
